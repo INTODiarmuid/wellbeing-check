@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workplace Wellbeing Check</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --red: #C0392B;
+    --amber: #D68910;
+    --green: #1E8449;
+    --red-bg: #FDEDEC;
+    --amber-bg: #FEF9E7;
+    --green-bg: #EAFAF1;
+    --border: #E0E0E0;
+    --text: #1a1a1a;
+    --muted: #666;
+    --accent: #ED1C24;
+    --accent-light: #FEF0F0;
+    --white: #ffffff;
+    --page-bg: #F7F8FA;
+    --card-bg: #ffffff;
+    --radius: 10px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--page-bg); color: var(--text); font-size: 15px; line-height: 1.6; padding: 0 0 4rem; }
+  header { background: var(--accent); color: white; padding: 2rem 2rem 1.5rem; margin-bottom: 2rem; }
+  header h1 { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.25rem; }
+  header p { font-size: 0.9rem; opacity: 0.85; }
+  .container { max-width: 760px; margin: 0 auto; padding: 0 1.25rem; }
+  .meta-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.25rem; box-shadow: var(--shadow); }
+  .meta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .meta-row label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.4rem; }
+  .meta-row input { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; font-family: inherit; background: var(--white); color: var(--text); }
+  .meta-row input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(237,28,36,0.1); }
+  .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.25rem; box-shadow: var(--shadow); }
+  .card-header { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 0.5rem; }
+  .card-number { background: var(--accent); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+  .card-title { font-size: 1.05rem; font-weight: 600; color: var(--accent); margin-bottom: 0.2rem; }
+  .card-desc { font-size: 0.88rem; color: var(--muted); font-style: italic; }
+  .card-narrative { font-size: 0.87rem; color: var(--muted); line-height: 1.65; margin-top: 0.75rem; padding: 0.75rem 1rem; background: var(--page-bg); border-radius: 6px; border-left: 3px solid var(--border); }
+  .question-block { margin-top: 1.1rem; }
+  .question-label { font-size: 0.88rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; }
+  .scale-hint { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.5rem; }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .score-btn { flex: 1; min-width: 44px; padding: 0.45rem 0.25rem; border: 1.5px solid var(--border); border-radius: 6px; background: var(--white); color: var(--muted); font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: all 0.15s; text-align: center; font-family: inherit; }
+  .score-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+  .score-btn.selected { background: var(--accent); border-color: var(--accent); color: white; font-weight: 600; }
+  .note-toggle { background: none; border: none; font-size: 0.82rem; color: var(--accent); cursor: pointer; padding: 0; margin-top: 1rem; font-family: inherit; text-decoration: underline; display: block; }
+  .note-box { display: none; margin-top: 0.75rem; }
+  .note-box textarea { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.88rem; font-family: inherit; color: var(--text); resize: vertical; min-height: 80px; background: #FAFAFA; }
+  .note-box textarea:focus { outline: none; border-color: var(--accent); }
+  .note-box textarea::placeholder { color: #aaa; }
+  .generate-btn { display: block; width: 100%; padding: 0.9rem; background: var(--accent); color: white; border: none; border-radius: var(--radius); font-size: 1rem; font-weight: 600; cursor: pointer; font-family: inherit; margin-top: 1.5rem; transition: background 0.2s; }
+  .generate-btn:hover { background: #b8151b; }
+  .error-msg { display: none; color: var(--red); font-size: 0.85rem; margin-top: 0.75rem; text-align: center; }
+  #summary-section { display: none; }
+  .summary-header { background: var(--accent); color: white; padding: 2rem 2rem 1.5rem; margin-bottom: 2rem; }
+  .summary-header h1 { font-size: 1.4rem; font-weight: 600; margin-bottom: 0.2rem; }
+  .summary-meta { font-size: 0.88rem; opacity: 0.85; }
+  .chart-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.25rem; box-shadow: var(--shadow); text-align: center; }
+  .chart-card h2 { font-size: 0.85rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
+  #radarChart { max-width: 420px; margin: 0 auto; display: block; }
+  .flags-title { font-size: 0.85rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; }
+  .flag-item { border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 0.75rem; border-left: 4px solid transparent; }
+  .flag-item.red { background: var(--red-bg); border-color: var(--red); }
+  .flag-item.amber { background: var(--amber-bg); border-color: var(--amber); }
+  .flag-item.green { background: var(--green-bg); border-color: var(--green); }
+  .flag-name { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.2rem; }
+  .flag-item.red .flag-name { color: var(--red); }
+  .flag-item.amber .flag-name { color: var(--amber); }
+  .flag-item.green .flag-name { color: var(--green); }
+  .flag-scores { font-size: 0.82rem; color: var(--muted); margin-bottom: 0.3rem; }
+  .flag-verdict { font-size: 0.88rem; font-weight: 500; }
+  .flag-item.red .flag-verdict { color: var(--red); }
+  .flag-item.amber .flag-verdict { color: var(--amber); }
+  .flag-item.green .flag-verdict { color: var(--green); }
+  .flag-note { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid rgba(0,0,0,0.08); font-size: 0.85rem; color: var(--text); font-style: italic; }
+  .flag-note-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 0.2rem; font-style: normal; }
+  .action-row { display: flex; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .action-btn { flex: 1; min-width: 140px; padding: 0.75rem 1rem; border-radius: var(--radius); font-size: 0.9rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; text-align: center; border: 1.5px solid var(--accent); }
+  .action-btn.primary { background: var(--accent); color: white; }
+  .action-btn.primary:hover { background: #b8151b; }
+  .action-btn.secondary { background: white; color: var(--accent); }
+  .action-btn.secondary:hover { background: var(--accent-light); }
+  @media (max-width: 500px) { .meta-row { grid-template-columns: 1fr; } .btn-row { gap: 4px; } .score-btn { font-size: 0.82rem; padding: 0.4rem 0.1rem; } }
+  @media print { body { background: white; padding: 0; } .action-row { display: none !important; } .card, .chart-card, .flag-item { box-shadow: none; } header, .summary-header { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+
+<div id="form-section">
+  <header>
+    <h1>Workplace Wellbeing Check</h1>
+    <p>Based on the HSE Management Standards &mdash; takes around 5 minutes to complete.</p>
+  </header>
+  <div class="container">
+    <div class="meta-card">
+      <div class="meta-row">
+        <div>
+          <label for="person-name">Your name</label>
+          <input type="text" id="person-name" placeholder="Full name">
+        </div>
+        <div>
+          <label for="person-date">Date</label>
+          <input type="date" id="person-date">
+        </div>
+      </div>
+    </div>
+    <div id="standards-container"></div>
+    <button class="generate-btn" id="generate-btn">Generate my summary</button>
+    <p class="error-msg" id="error-msg">Please answer all questions before generating your summary.</p>
+  </div>
+</div>
+
+<div id="summary-section">
+  <div class="summary-header">
+    <h1>Wellbeing Summary</h1>
+    <div class="summary-meta" id="summary-meta"></div>
+  </div>
+  <div class="container">
+    <div class="chart-card" id="chart-card">
+      <h2>Overview</h2>
+      <canvas id="radarChart" width="420" height="420"></canvas>
+    </div>
+    <div id="flags-container"></div>
+    <div class="action-row" id="action-row">
+      <button class="action-btn primary" id="pdf-btn">Export to PDF</button>
+      <button class="action-btn secondary" id="restart-btn">Start again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var standards = [
+  {
+    id: 'workload', number: 1, title: 'Workload',
+    desc: '"My workload, pace, and hours feel manageable."',
+    narrative: 'If this standard is being met, everything feels manageable: your workload, the pace of work, your working hours. It might still feel like a lot, but you are coping fine. When it is not being met, work starts to feel relentless - you cannot get on top of it, and it spills into your personal time.'
+  },
+  {
+    id: 'autonomy', number: 2, title: 'Autonomy',
+    desc: '"I have enough say in how I do my work."',
+    narrative: 'If this standard is being met, you feel some real ownership over your work. You can use your judgement, organise your time, and influence how problems get solved. You are not just executing instructions. When it is not being met, work can feel like something that is happening to you rather than something you are doing.'
+  },
+  {
+    id: 'support', number: 3, title: 'Support',
+    desc: '"I feel supported by my manager and colleagues."',
+    narrative: 'If this standard is being met, you know you are not on your own. Your manager is accessible, colleagues are helpful, and you have the information and resources you need. When it is not being met, problems feel isolating - you are not sure where to turn, or not confident you will be taken seriously if you do.'
+  },
+  {
+    id: 'relationships', number: 4, title: 'Relationships',
+    desc: '"I am treated with respect and there is no persistent conflict."',
+    narrative: 'If this standard is being met, the working atmosphere feels broadly respectful and safe. You do not dread interactions with particular people, and you feel comfortable raising concerns. When it is not being met, persistent tension, conflict, or disrespectful behaviour makes work harder than it should be.'
+  },
+  {
+    id: 'clarity', number: 5, title: 'Clarity',
+    desc: '"I know what I am responsible for and it makes sense."',
+    narrative: 'If this standard is being met, you know what you are responsible for, who you are accountable to, and what good looks like in your role. When it is not being met, you may find yourself pulled in conflicting directions, unsure of your priorities, or being asked to do things that feel at odds with your values or your job description.'
+  },
+  {
+    id: 'change', number: 6, title: 'Change',
+    desc: '"When things change, I am kept informed and involved."',
+    narrative: 'If this standard is being met, change feels managed rather than sudden. You are kept informed, consulted where possible, and supported through transitions. When it is not being met, change feels like something imposed on you without warning or explanation - leaving you uncertain about what is coming next.'
+  }
+];
+
+var scores = {};
+var notes = {};
+for (var i = 0; i < standards.length; i++) {
+  scores[standards[i].id] = { situation: null, coping: null };
+  notes[standards[i].id] = '';
+}
+
+var radarChart = null;
+
+function makeToggleHandler(sid) {
+  return function() {
+    var box = document.getElementById('note-' + sid);
+    var btn = document.getElementById('toggle-' + sid);
+    if (box.style.display === 'block') {
+      box.style.display = 'none';
+      btn.textContent = '+ Add a note';
+    } else {
+      box.style.display = 'block';
+      btn.textContent = '- Hide note';
+      document.getElementById('textarea-' + sid).focus();
+    }
+  };
+}
+
+function makeTextareaHandler(sid) {
+  return function() {
+    notes[sid] = this.value;
+  };
+}
+
+function makeScoreBtnHandler(sid, type, val) {
+  return function() {
+    scores[sid][type] = val;
+    var rowId = type === 'situation' ? 'sit-' + sid : 'cop-' + sid;
+    var row = document.getElementById(rowId);
+    var btns = row.querySelectorAll('.score-btn');
+    for (var b = 0; b < btns.length; b++) {
+      btns[b].classList.remove('selected');
+    }
+    this.classList.add('selected');
+  };
+}
+
+function buildForm() {
+  var container = document.getElementById('standards-container');
+  container.innerHTML = '';
+
+  for (var i = 0; i < standards.length; i++) {
+    var s = standards[i];
+    var sid = s.id;
+
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'card-' + sid;
+
+    var html = '';
+    html += '<div class="card-header">';
+    html +=   '<div class="card-number">' + s.number + '</div>';
+    html +=   '<div>';
+    html +=     '<div class="card-title">' + s.title + '</div>';
+    html +=     '<div class="card-desc">' + s.desc + '</div>';
+    html +=   '</div>';
+    html += '</div>';
+    html += '<div class="card-narrative">' + s.narrative + '</div>';
+    html += '<div class="question-block">';
+    html +=   '<div class="question-label">How true is this for me right now?</div>';
+    html +=   '<div class="scale-hint">1 = not at all true &nbsp;&nbsp; 5 = completely true</div>';
+    html +=   '<div class="btn-row" id="sit-' + sid + '">';
+    for (var v = 1; v <= 5; v++) {
+      html += '<button class="score-btn" data-sid="' + sid + '" data-type="situation" data-val="' + v + '">' + v + '</button>';
+    }
+    html +=   '</div>';
+    html += '</div>';
+    html += '<div class="question-block">';
+    html +=   '<div class="question-label">How well am I coping with any shortfall?</div>';
+    html +=   '<div class="scale-hint">1 = not coping &nbsp;&nbsp; 5 = coping very well</div>';
+    html +=   '<div class="btn-row" id="cop-' + sid + '">';
+    for (var v2 = 1; v2 <= 5; v2++) {
+      html += '<button class="score-btn" data-sid="' + sid + '" data-type="coping" data-val="' + v2 + '">' + v2 + '</button>';
+    }
+    html +=   '</div>';
+    html += '</div>';
+    html += '<button class="note-toggle" id="toggle-' + sid + '">+ Add a note</button>';
+    html += '<div class="note-box" id="note-' + sid + '">';
+    html +=   '<textarea id="textarea-' + sid + '" placeholder="Anything you want to remember to mention when you talk this through?"></textarea>';
+    html += '</div>';
+
+    card.innerHTML = html;
+    container.appendChild(card);
+
+    document.getElementById('toggle-' + sid).addEventListener('click', makeToggleHandler(sid));
+    document.getElementById('textarea-' + sid).addEventListener('input', makeTextareaHandler(sid));
+
+    var sitBtns = document.getElementById('sit-' + sid).querySelectorAll('.score-btn');
+    for (var sb = 0; sb < sitBtns.length; sb++) {
+      sitBtns[sb].addEventListener('click', makeScoreBtnHandler(sid, 'situation', sb + 1));
+    }
+    var copBtns = document.getElementById('cop-' + sid).querySelectorAll('.score-btn');
+    for (var cb = 0; cb < copBtns.length; cb++) {
+      copBtns[cb].addEventListener('click', makeScoreBtnHandler(sid, 'coping', cb + 1));
+    }
+  }
+}
+
+function allAnswered() {
+  for (var i = 0; i < standards.length; i++) {
+    var sid = standards[i].id;
+    if (scores[sid].situation === null || scores[sid].coping === null) return false;
+  }
+  return true;
+}
+
+function gapScore(sid) {
+  return (6 - scores[sid].situation) + (6 - scores[sid].coping);
+}
+
+function flagClass(gap) {
+  if (gap >= 6) return 'red';
+  if (gap >= 3) return 'amber';
+  return 'green';
+}
+
+function flagVerdict(gap) {
+  if (gap >= 6) return 'This area may need attention.';
+  if (gap >= 3) return 'Worth keeping an eye on.';
+  return 'Broadly okay.';
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function buildSummary() {
+  var name = document.getElementById('person-name').value.trim();
+  var dateVal = document.getElementById('person-date').value;
+  var metaParts = [];
+  if (name) metaParts.push(name);
+  if (dateVal) {
+    var d = new Date(dateVal + 'T12:00:00');
+    metaParts.push(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }));
+  }
+  document.getElementById('summary-meta').textContent = metaParts.join(' \u2014 ');
+
+  var flagsContainer = document.getElementById('flags-container');
+  flagsContainer.innerHTML = '<div class="flags-title">Results by area</div>';
+
+  for (var i = 0; i < standards.length; i++) {
+    var s = standards[i];
+    var gap = gapScore(s.id);
+    var cls = flagClass(gap);
+    var verdict = flagVerdict(gap);
+    var sit = scores[s.id].situation;
+    var cop = scores[s.id].coping;
+    var note = notes[s.id].trim();
+
+    var item = document.createElement('div');
+    item.className = 'flag-item ' + cls;
+
+    var noteHtml = '';
+    if (note) {
+      noteHtml = '<div class="flag-note"><div class="flag-note-label">Your note</div>' + escapeHtml(note) + '</div>';
+    }
+
+    item.innerHTML =
+      '<div class="flag-name">' + s.title + '</div>' +
+      '<div class="flag-scores">Situation: ' + sit + '/5 &nbsp;&nbsp; Coping: ' + cop + '/5 &nbsp;&nbsp; Concern score: ' + gap + '/10</div>' +
+      '<div class="flag-verdict">' + verdict + '</div>' +
+      noteHtml;
+
+    flagsContainer.appendChild(item);
+  }
+}
+
+function buildChart() {
+  var labels = [];
+  var data = [];
+  for (var i = 0; i < standards.length; i++) {
+    labels.push(standards[i].title);
+    data.push(gapScore(standards[i].id));
+  }
+
+  var ctx = document.getElementById('radarChart').getContext('2d');
+  if (radarChart) { radarChart.destroy(); radarChart = null; }
+
+  radarChart = new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Concern level',
+        data: data,
+        backgroundColor: 'rgba(237,28,36,0.1)',
+        borderColor: 'rgba(237,28,36,0.8)',
+        borderWidth: 2,
+        pointBackgroundColor: 'rgba(237,28,36,1)',
+        pointRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        r: {
+          min: 0, max: 10,
+          ticks: { stepSize: 2, font: { size: 11 }, color: '#888' },
+          pointLabels: { font: { size: 13, weight: '600' }, color: '#ED1C24' },
+          grid: { color: 'rgba(0,0,0,0.08)' },
+          angleLines: { color: 'rgba(0,0,0,0.08)' }
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: function(ctx) { return ' Concern: ' + ctx.raw + '/10'; } } }
+      }
+    }
+  });
+}
+
+function showSummary() {
+  document.getElementById('form-section').style.display = 'none';
+  document.getElementById('summary-section').style.display = 'block';
+  buildSummary();
+  window.scrollTo(0, 0);
+  setTimeout(function() { buildChart(); }, 250);
+}
+
+function handlePDF() {
+  var actionRow = document.getElementById('action-row');
+  actionRow.style.display = 'none';
+  var canvas = document.getElementById('radarChart');
+  var chartCard = document.getElementById('chart-card');
+
+  html2canvas(canvas, { scale: 2 }).then(function(captured) {
+    var img = document.createElement('img');
+    img.src = captured.toDataURL('image/png');
+    img.style.maxWidth = '420px';
+    img.style.display = 'block';
+    img.style.margin = '0 auto';
+    img.id = 'chart-img-print';
+    canvas.style.display = 'none';
+    chartCard.appendChild(img);
+    setTimeout(function() {
+      window.print();
+      setTimeout(function() {
+        canvas.style.display = 'block';
+        var old = document.getElementById('chart-img-print');
+        if (old) old.parentNode.removeChild(old);
+        actionRow.style.display = 'flex';
+      }, 1000);
+    }, 300);
+  }).catch(function() {
+    actionRow.style.display = 'flex';
+    window.print();
+  });
+}
+
+function resetAll() {
+  for (var i = 0; i < standards.length; i++) {
+    scores[standards[i].id] = { situation: null, coping: null };
+    notes[standards[i].id] = '';
+  }
+  document.getElementById('person-name').value = '';
+  document.getElementById('person-date').value = new Date().toISOString().split('T')[0];
+  buildForm();
+  document.getElementById('summary-section').style.display = 'none';
+  document.getElementById('form-section').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+var appInitialised = false;
+
+function initApp() {
+  if (appInitialised) return;
+  var container = document.getElementById('standards-container');
+  if (!container) return;
+  appInitialised = true;
+
+  document.getElementById('person-date').value = new Date().toISOString().split('T')[0];
+  buildForm();
+
+  document.getElementById('generate-btn').addEventListener('click', function() {
+    var err = document.getElementById('error-msg');
+    if (!allAnswered()) { err.style.display = 'block'; return; }
+    err.style.display = 'none';
+    showSummary();
+  });
+
+  document.getElementById('pdf-btn').addEventListener('click', handlePDF);
+  document.getElementById('restart-btn').addEventListener('click', resetAll);
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+window.addEventListener('load', initApp);
+</script>
+
+<script>
+initApp();
+</script>
+</body>
+</html>
