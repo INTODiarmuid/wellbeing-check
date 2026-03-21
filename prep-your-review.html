@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prep Your Review — INTO Manchester</title>
+<style>
+  :root {
+    --red: #ED1C24;
+    --red-dark: #b8151b;
+    --red-light: #FDECEA;
+    --text: #1a1a1a;
+    --muted: #5a5a5a;
+    --border: #e0e0e0;
+    --bg: #F7F8FA;
+    --card: #ffffff;
+    --impact-bg: #EAF4EB;
+    --impact-text: #1E5C2E;
+    --impact-border: #4CAF50;
+    --activity-bg: #FEF9E7;
+    --activity-text: #7D6608;
+    --activity-border: #F0C040;
+    --claim-bg: #EAF4FB;
+    --claim-text: #1A5276;
+    --claim-border: #5DADE2;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.65;
+    padding-bottom: 4rem;
+  }
+
+  header {
+    background: var(--red);
+    color: white;
+    padding: 1.75rem 2rem 1.5rem;
+  }
+  header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.2rem; }
+  header p { font-size: 0.88rem; opacity: 0.88; }
+
+  .container { max-width: 780px; margin: 0 auto; padding: 0 1.25rem; }
+
+  /* ACCESS GATE */
+  #gate-section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+  }
+  .gate-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2.5rem 2rem;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .gate-card h2 { font-size: 1.2rem; font-weight: 700; color: var(--red); margin-bottom: 0.5rem; }
+  .gate-card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 1.5rem; }
+  .gate-card input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 1rem;
+    font-family: inherit;
+    text-align: center;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+  .gate-card input:focus { outline: none; border-color: var(--red); }
+  .gate-btn {
+    width: 100%;
+    padding: 0.8rem;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .gate-btn:hover { background: var(--red-dark); }
+  .gate-error {
+    font-size: 0.82rem;
+    color: var(--red);
+    margin-top: 0.5rem;
+    display: none;
+  }
+
+  /* INTRO */
+  .intro-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+  .intro-card h2 { font-size: 1rem; font-weight: 600; color: var(--red); margin-bottom: 0.75rem; }
+  .intro-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.5rem; }
+
+  .evidence-types { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; margin-top: 1rem; }
+  .evidence-pill { padding: 0.6rem 0.9rem; border-radius: 6px; font-size: 0.82rem; font-weight: 600; }
+  .evidence-pill.impact { background: var(--impact-bg); color: var(--impact-text); border-left: 3px solid var(--impact-border); }
+  .evidence-pill.activity { background: var(--activity-bg); color: var(--activity-text); border-left: 3px solid var(--activity-border); }
+  .evidence-pill.claim { background: var(--claim-bg); color: var(--claim-text); border-left: 3px solid var(--claim-border); }
+  .evidence-pill span { display: block; font-weight: 400; margin-top: 0.2rem; font-size: 0.78rem; }
+
+  .meta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+  .meta-row label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.4rem; }
+  .meta-row input { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; font-family: inherit; }
+  .meta-row input:focus { outline: none; border-color: var(--red); }
+
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.4rem; display: flex; justify-content: space-between; }
+  .progress-bar { height: 6px; background: var(--border); border-radius: 3px; }
+  .progress-fill { height: 100%; background: var(--red); border-radius: 3px; transition: width 0.4s ease; }
+
+  .standard-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow);
+    display: none;
+  }
+  .standard-card.active { display: block; }
+
+  .standard-badge {
+    display: inline-block;
+    background: var(--red);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    margin-bottom: 0.6rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .standard-title { font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 0.3rem; }
+  .standard-focus { font-size: 0.85rem; color: var(--muted); font-style: italic; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .question-label { font-size: 0.88rem; font-weight: 600; color: var(--text); margin-bottom: 0.3rem; }
+  .question-hint { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.6rem; }
+
+  textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: var(--text);
+    resize: vertical;
+    min-height: 100px;
+    background: var(--bg);
+    transition: border-color 0.15s;
+  }
+  textarea:focus { outline: none; border-color: var(--red); background: white; }
+  textarea::placeholder { color: #bbb; }
+
+  .evaluate-btn {
+    margin-top: 0.75rem;
+    padding: 0.6rem 1.2rem;
+    background: none;
+    border: 1.5px solid var(--red);
+    border-radius: 6px;
+    color: var(--red);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .evaluate-btn:hover { background: var(--red); color: white; }
+  .evaluate-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .eval-result {
+    margin-top: 1rem;
+    padding: 1rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    display: none;
+  }
+  .eval-result.impact { background: var(--impact-bg); border-left: 4px solid var(--impact-border); }
+  .eval-result.activity { background: var(--activity-bg); border-left: 4px solid var(--activity-border); }
+  .eval-result.claim { background: var(--claim-bg); border-left: 4px solid var(--claim-border); }
+
+  .eval-type {
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .eval-result.impact .eval-type { color: var(--impact-text); }
+  .eval-result.activity .eval-type { color: var(--activity-text); }
+  .eval-result.claim .eval-type { color: var(--claim-text); }
+
+  .eval-suggested-rating {
+    margin-top: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    background: rgba(255,255,255,0.7);
+    border-radius: 5px;
+    font-size: 0.85rem;
+  }
+
+  .loading-dots { display: inline-flex; gap: 3px; align-items: center; }
+  .loading-dots span { width: 6px; height: 6px; background: currentColor; border-radius: 50%; animation: bounce 1s infinite; opacity: 0.6; }
+  .loading-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce { 0%,80%,100% { transform: scale(0.7); } 40% { transform: scale(1); } }
+
+  .nav-row { display: flex; gap: 0.75rem; margin-top: 1.5rem; justify-content: space-between; align-items: center; }
+  .nav-btn { padding: 0.7rem 1.4rem; border-radius: var(--radius); font-size: 0.9rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; border: none; }
+  .nav-btn.primary { background: var(--red); color: white; }
+  .nav-btn.primary:hover { background: var(--red-dark); }
+  .nav-btn.secondary { background: white; color: var(--text); border: 1px solid var(--border); }
+  .nav-btn.secondary:hover { border-color: var(--red); color: var(--red); }
+  .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  #summary-section { display: none; }
+
+  .summary-header { background: var(--red); color: white; padding: 1.75rem 2rem 1.5rem; margin-bottom: 1.5rem; }
+  .summary-header h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .summary-header p { font-size: 0.88rem; opacity: 0.88; }
+
+  .summary-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
+  .summary-card h3 { font-size: 0.95rem; font-weight: 700; color: var(--red); margin-bottom: 0.4rem; }
+  .summary-response { font-size: 0.88rem; color: var(--muted); font-style: italic; margin-bottom: 0.6rem; border-left: 3px solid var(--border); padding-left: 0.75rem; }
+  .summary-eval { font-size: 0.88rem; color: var(--text); }
+
+  .rating-badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.78rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .rating-badge.developing { background: var(--activity-bg); color: var(--activity-text); }
+  .rating-badge.successful { background: var(--claim-bg); color: var(--claim-text); }
+  .rating-badge.exceeding { background: var(--impact-bg); color: var(--impact-text); }
+  .rating-badge.insufficient { background: #F2F2F2; color: #666; }
+
+  .overall-box { background: var(--red); color: white; border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; }
+  .overall-box h3 { font-size: 0.9rem; font-weight: 600; opacity: 0.88; margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .overall-box p { font-size: 1rem; line-height: 1.6; }
+
+  .summary-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .summary-actions button { padding: 0.7rem 1.2rem; border-radius: var(--radius); font-size: 0.9rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+  .btn-print { background: var(--red); color: white; border: none; }
+  .btn-print:hover { background: var(--red-dark); }
+  .btn-restart { background: white; color: var(--text); border: 1px solid var(--border); }
+  .btn-restart:hover { border-color: var(--red); color: var(--red); }
+
+  @media (max-width: 520px) {
+    .evidence-types { grid-template-columns: 1fr; }
+    .meta-row { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    #gate-section, #form-section, .summary-actions { display: none !important; }
+    .summary-header { print-color-adjust: exact; -webkit-print-color-adjust: exact; background: var(--red) !important; }
+    .overall-box { print-color-adjust: exact; -webkit-print-color-adjust: exact; background: var(--red) !important; }
+    body { background: white; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Prep Your Review</h1>
+  <p>INTO Manchester &mdash; Mid-Year Review preparation tool</p>
+</header>
+
+<!-- ACCESS GATE -->
+<div id="gate-section">
+  <div class="gate-card">
+    <h2>Enter your access code</h2>
+    <p>This tool is for INTO Manchester teaching staff. Enter the access code shared by your manager to continue.</p>
+    <input type="password" id="access-code-input" placeholder="Access code" autocomplete="off">
+    <p class="gate-error" id="gate-error">That code is not correct. Please check with your manager.</p>
+    <button class="gate-btn" id="gate-btn">Continue</button>
+  </div>
+</div>
+
+<!-- MAIN FORM -->
+<div id="form-section" style="display:none;">
+  <div class="container">
+
+    <div class="intro-card">
+      <h2>How this works</h2>
+      <p>For each teaching standard, you will be asked one focused question. Write honestly — there are no right answers, only useful ones. The tool will read your response and tell you whether it is <strong>impact evidence</strong>, <strong>activity evidence</strong>, or a <strong>claim</strong>.</p>
+      <p>The distinction matters because your MYR conversation will be stronger if you can point to what changed for students, not just what you did.</p>
+      <div class="evidence-types">
+        <div class="evidence-pill impact">Impact evidence<span>Names a specific change in students as a result of what you did.</span></div>
+        <div class="evidence-pill activity">Activity evidence<span>Describes what you did, without naming what changed for students.</span></div>
+        <div class="evidence-pill claim">A claim<span>Asserts something about students without specific evidence to support it.</span></div>
+      </div>
+    </div>
+
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:1.5rem;box-shadow:var(--shadow);">
+      <div class="meta-row">
+        <div>
+          <label for="teacher-name">Your name</label>
+          <input type="text" id="teacher-name" placeholder="Full name">
+        </div>
+        <div>
+          <label for="review-date">Date</label>
+          <input type="date" id="review-date">
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progress-text">Standard 1 of 9</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+
+    <div id="standards-container"></div>
+
+    <div class="nav-row">
+      <button class="nav-btn secondary" id="prev-btn" disabled>Back</button>
+      <button class="nav-btn primary" id="next-btn">Next standard</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div id="summary-section">
+  <div class="summary-header">
+    <h2>Your Review Summary</h2>
+    <p id="summary-meta"></p>
+  </div>
+  <div class="container">
+    <div class="overall-box" id="overall-box"></div>
+    <div id="summary-cards"></div>
+    <div class="summary-actions">
+      <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+      <button class="btn-restart" id="restart-btn">Start again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONFIGURATION ─────────────────────────────────────────────────────────
+// Replace the placeholder below with your Anthropic API key before uploading
+var API_KEY = 'REPLACE_WITH_YOUR_ANTHROPIC_API_KEY';
+var ACCESS_CODE = '1N+0Manch3st3r';
+// ─────────────────────────────────────────────────────────────────────────
+
+var STANDARDS = [
+  {
+    id: 'conduct', number: 9, title: 'Conduct and values',
+    focus: 'Professional behaviour, ethics, safeguarding, and alignment with INTO values',
+    question: 'Is there anything about your professional conduct, reliability, or working relationships this term that your manager might see differently from how you see it? This could include punctuality, communication, how you have handled difficult situations, or anything else that touches on how you show up professionally.',
+    hint: 'This standard is not about rating yourself — it is either met or it is not. The question is simply: is there anything worth naming before your MYR? If your conduct has been fully professional this term, say so and say why you are confident of that.',
+    conductStandard: true
+  },
+  {
+    id: 'motivation', number: 1, title: 'Student motivation and challenge',
+    focus: 'High expectations, stimulating environment, student ambition and engagement',
+    question: 'Describe a student or group who surprised you with what they achieved this term. What did you do that contributed to that — and how do you know?',
+    hint: 'Try to name the specific thing you did, the specific student or group, and what actually changed for them.'
+  },
+  {
+    id: 'progress', number: 2, title: 'Student progress and outcomes',
+    focus: 'Measurable student progress, accountability for outcomes, use of data',
+    question: 'What is the clearest evidence you have that your students made progress this term? Name a specific group or individual, what the evidence was, and what you did that drove it.',
+    hint: 'Progress data, marked work, assessment results, or a student who moved from stuck to unstuck — any of these count if you can name the specific change.'
+  },
+  {
+    id: 'curriculum', number: 3, title: 'Curriculum expertise',
+    focus: 'Subject knowledge, curriculum sequencing, CPD applied in practice',
+    question: 'Describe something you learned or developed in your subject or curriculum knowledge this term and explain how it changed what you did in the classroom — and what effect that had on students.',
+    hint: 'This could be CPD you attended, something you read, a new approach you trialled. The key is: what changed in your teaching, and what changed for students as a result?'
+  },
+  {
+    id: 'lessons', number: 4, title: 'Lesson quality',
+    focus: 'Lesson planning, structure, pacing, reflection on effectiveness',
+    question: 'Describe a lesson or sequence of lessons that worked particularly well this term. What made it effective — and how do you know it worked?',
+    hint: 'Avoid describing what you planned. Describe what happened and what it produced for students. How do you know it worked — student work, their responses, progress data?'
+  },
+  {
+    id: 'inclusive', number: 5, title: 'Inclusive practice',
+    focus: 'Differentiation, meeting diverse needs, removing barriers to learning',
+    question: 'Name a student who faced a specific barrier to learning this term. What did you do to address it, and what changed for that student as a result?',
+    hint: 'This could be a student with additional needs, a student whose language level was a barrier, a high-attaining student who needed stretching. Be specific about the barrier, the action, and the outcome.'
+  },
+  {
+    id: 'assessment', number: 6, title: 'Assessment and feedback',
+    focus: 'Formative and summative assessment, quality of feedback, student response to feedback',
+    question: 'Describe the last time a piece of feedback you gave visibly changed what a student did next. What did you say or write, what did the student do differently, and how do you know it was your feedback that made the difference?',
+    hint: 'If you cannot think of a specific example, that itself is useful information — it may mean your feedback is not yet consistently landing. That is worth knowing before your MYR.'
+  },
+  {
+    id: 'environment', number: 7, title: 'Learning environment',
+    focus: 'Behaviour management, classroom culture, student engagement and cooperation',
+    question: 'Describe the atmosphere in your most challenging class. What does it typically look like, and what have you done to build or maintain it? What evidence do you have that your approach is working?',
+    hint: 'Think about what students do, not just what you do. A calm, purposeful classroom is evidence. Students who self-regulate or cooperate constructively is evidence.'
+  },
+  {
+    id: 'contribution', number: 8, title: 'Professional contribution',
+    focus: 'Wider responsibilities, CPD, collaboration, contribution to team and centre',
+    question: 'Beyond your own classroom, what is the most significant contribution you have made to your team or the centre this term? What did it produce — for colleagues, for students, or for the centre?',
+    hint: 'This could be a resource you built, a colleague you supported, a project you contributed to, an improvement you suggested. Name what it produced, not just what you did.'
+  }
+];
+
+var responses = {};
+var evaluations = {};
+var currentIndex = 0;
+var appInitialised = false;
+
+// ── ACCESS GATE ───────────────────────────────────────────────────────────
+
+function initGate() {
+  var btn = document.getElementById('gate-btn');
+  var input = document.getElementById('access-code-input');
+  var error = document.getElementById('gate-error');
+
+  function attempt() {
+    if (input.value.trim() === ACCESS_CODE) {
+      document.getElementById('gate-section').style.display = 'none';
+      document.getElementById('form-section').style.display = 'block';
+      initApp();
+    } else {
+      error.style.display = 'block';
+      input.value = '';
+      input.focus();
+    }
+  }
+
+  btn.addEventListener('click', attempt);
+  input.addEventListener('keydown', function(e) { if (e.key === 'Enter') attempt(); });
+}
+
+// ── FORM ──────────────────────────────────────────────────────────────────
+
+function buildStandards() {
+  var container = document.getElementById('standards-container');
+  container.innerHTML = '';
+
+  for (var i = 0; i < STANDARDS.length; i++) {
+    var s = STANDARDS[i];
+    var div = document.createElement('div');
+    div.className = 'standard-card' + (i === 0 ? ' active' : '');
+    div.id = 'std-' + s.id;
+
+    div.innerHTML =
+      '<div class="standard-badge">' + (s.conductStandard ? 'Standard 9 — Conduct and values' : 'Standard ' + s.number) + '</div>' +
+      '<div class="standard-title">' + s.title + '</div>' +
+      '<div class="standard-focus">' + s.focus + (s.conductStandard ? '</div><div style="margin-top:0.5rem;padding:0.6rem 0.9rem;background:var(--red-light);border-left:3px solid var(--red);border-radius:5px;font-size:0.82rem;color:var(--red);margin-bottom:0.5rem;">This standard is not scalable. It is either met or it is not. Underperformance here means overall underperformance regardless of all other standards. There is no career stage adjustment — the expectation is the same from day one.</div>' : '</div>') +
+      '<div class="question-label">' + s.question + '</div>' +
+      '<div class="question-hint">' + s.hint + '</div>' +
+      '<textarea id="resp-' + s.id + '" placeholder="Write your response here..." rows="5"></textarea>' +
+      '<button class="evaluate-btn" id="eval-btn-' + s.id + '">Evaluate this response</button>' +
+      '<div class="eval-result" id="eval-' + s.id + '"></div>';
+
+    container.appendChild(div);
+
+    (function(sid) {
+      document.getElementById('resp-' + sid).addEventListener('input', function() {
+        responses[sid] = this.value;
+      });
+      document.getElementById('eval-btn-' + sid).addEventListener('click', function() {
+        evaluateResponse(sid);
+      });
+    })(s.id);
+  }
+}
+
+function showStandard(index) {
+  for (var i = 0; i < STANDARDS.length; i++) {
+    document.getElementById('std-' + STANDARDS[i].id).classList.toggle('active', i === index);
+  }
+  var pct = Math.round((index / STANDARDS.length) * 100);
+  document.getElementById('progress-text').textContent = 'Standard ' + (index + 1) + ' of ' + STANDARDS.length;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('prev-btn').disabled = index === 0;
+  document.getElementById('next-btn').textContent = index === STANDARDS.length - 1 ? 'See my summary' : 'Next standard';
+  window.scrollTo(0, 0);
+}
+
+// ── EVALUATION ────────────────────────────────────────────────────────────
+
+async function evaluateResponse(sid) {
+  var response = responses[sid] || document.getElementById('resp-' + sid).value;
+  if (!response || response.trim().length < 10) {
+    alert('Please write a response before evaluating.');
+    return;
+  }
+
+  var s = STANDARDS.find(function(x) { return x.id === sid; });
+  var btn = document.getElementById('eval-btn-' + sid);
+  var resultDiv = document.getElementById('eval-' + sid);
+
+  btn.disabled = true;
+  btn.innerHTML = 'Evaluating <span class="loading-dots"><span></span><span></span><span></span></span>';
+  resultDiv.style.display = 'none';
+
+  var systemPrompt = s.conductStandard
+    ? 'You are an expert in teacher professional development. Evaluate a teacher\'s written response about their professional conduct this term. Standard 9 covers three things: ethics and professional behaviour, attendance and reliability, and statutory compliance. It is not scalable — it is either met or not. Classify the response as: IMPACT (the teacher gives a specific, honest account of their conduct and can articulate why it meets the standard), ACTIVITY (the teacher describes what they did without reflecting on whether it actually met the standard), or CLAIM (the teacher asserts they are professional without any specific evidence or self-reflection). If the response contains any acknowledgement of a conduct concern, note it carefully and rate as Developing. Be direct. Return JSON only: {"type":"impact"|"activity"|"claim","explanation":"2-3 sentences. Name specifically what makes this response strong or what is missing. If there is any hint of a conduct concern, name it directly.","rating_suggestion":"Successful"|"Developing"|"Insufficient evidence","rating_reason":"one sentence. Note: Exceeding does not apply to Standard 9."}'
+    : 'You are an expert in teacher professional development at an international pathway college. Evaluate whether a teacher\'s written evidence is impact evidence, activity evidence, or a claim. IMPACT: names a specific measurable change in a student or group the teacher can attribute to their own actions. ACTIVITY: describes what the teacher did without naming what changed for students. CLAIM: asserts something about students without specific evidence. Be direct — name exactly why the response falls into the category you choose, and if it is activity or claim, name specifically what is missing. Return JSON only: {"type":"impact"|"activity"|"claim","explanation":"2-3 sentences. If activity or claim, name what is missing and what the teacher could add. If impact, name what makes it strong.","rating_suggestion":"Developing"|"Successful"|"Exceeding"|"Insufficient evidence","rating_reason":"one sentence explaining the suggested rating based solely on this evidence"}';
+
+  try {
+    var res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': API_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 400,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: 'Standard: ' + s.title + '\nTeacher response: ' + response.trim() }]
+      })
+    });
+
+    var data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+
+    var text = data.content[0].text.replace(/```json|```/g, '').trim();
+    var parsed = JSON.parse(text);
+    evaluations[sid] = parsed;
+
+    var typeLabel = { impact: 'Impact evidence', activity: 'Activity evidence', claim: 'A claim' }[parsed.type] || parsed.type;
+    var typeIcon = { impact: '✓', activity: '→', claim: '!' }[parsed.type] || '?';
+
+    resultDiv.className = 'eval-result ' + parsed.type;
+    resultDiv.innerHTML =
+      '<div class="eval-type"><span>' + typeIcon + '</span> ' + typeLabel + '</div>' +
+      '<div>' + parsed.explanation + '</div>' +
+      '<div class="eval-suggested-rating"><strong>Suggested rating:</strong> ' + parsed.rating_suggestion + ' — ' + parsed.rating_reason + '</div>';
+    resultDiv.style.display = 'block';
+
+    btn.disabled = false;
+    btn.textContent = 'Re-evaluate';
+
+  } catch(e) {
+    btn.disabled = false;
+    btn.textContent = 'Evaluate this response';
+    resultDiv.className = 'eval-result claim';
+    resultDiv.style.display = 'block';
+    resultDiv.innerHTML = '<div class="eval-type">Error</div><div>' + e.message + '. Please try again.</div>';
+  }
+}
+
+// ── SUMMARY ───────────────────────────────────────────────────────────────
+
+function buildSummary() {
+  var name = document.getElementById('teacher-name').value.trim();
+  var dateVal = document.getElementById('review-date').value;
+  var metaParts = [];
+  if (name) metaParts.push(name);
+  if (dateVal) {
+    var d = new Date(dateVal + 'T12:00:00');
+    metaParts.push(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }));
+  }
+  document.getElementById('summary-meta').textContent = metaParts.join(' — ') || 'INTO Manchester';
+
+  var cards = document.getElementById('summary-cards');
+  cards.innerHTML = '';
+
+  var ratingCounts = { Exceeding: 0, Successful: 0, Developing: 0, 'Insufficient evidence': 0 };
+  var evaluated = 0;
+
+  STANDARDS.forEach(function(s) {
+    var resp = responses[s.id] || '';
+    var ev = evaluations[s.id];
+    var card = document.createElement('div');
+    card.className = 'summary-card';
+
+    var badgeClass = 'insufficient';
+    var ratingText = 'Not evaluated';
+    var evalHtml = '';
+
+    if (ev) {
+      evaluated++;
+      ratingText = ev.rating_suggestion;
+      badgeClass = ratingText.toLowerCase().replace(/ /g, '-').replace('insufficient-evidence', 'insufficient');
+      ratingCounts[ratingText] = (ratingCounts[ratingText] || 0) + 1;
+      var typeLabel = { impact: 'Impact evidence', activity: 'Activity evidence', claim: 'A claim' }[ev.type] || ev.type;
+      evalHtml = '<div class="summary-eval"><strong>' + typeLabel + '</strong> — ' + ev.explanation + '<br><br><em>Suggested rating: ' + ev.rating_suggestion + ' — ' + ev.rating_reason + '</em></div>';
+    }
+
+    card.innerHTML =
+      '<h3>' + (s.conductStandard ? 'Standard 9 — ' : 'Standard ' + s.number + ' — ') + s.title + '</h3>' +
+      '<span class="rating-badge ' + badgeClass + '">' + ratingText + '</span>' +
+      (resp ? '<div class="summary-response">' + resp.substring(0, 300) + (resp.length > 300 ? '...' : '') + '</div>' : '<div class="summary-response"><em>No response provided.</em></div>') +
+      evalHtml;
+
+    cards.appendChild(card);
+  });
+
+  var overallBox = document.getElementById('overall-box');
+  if (evaluated === 0) {
+    overallBox.innerHTML = '<h3>Overall picture</h3><p>You completed the reflection but did not evaluate any responses. Use the Evaluate buttons on each standard to get a suggested rating.</p>';
+  } else {
+    var overallRating = 'Successful';
+    if (ratingCounts['Exceeding'] >= 5 && ratingCounts['Developing'] === 0) overallRating = 'Exceeding';
+    if (ratingCounts['Developing'] >= 2) overallRating = 'Developing';
+    if (ratingCounts['Insufficient evidence'] > 4) overallRating = 'Insufficient evidence to judge';
+
+    var conductEv = evaluations['conduct'];
+    var conductNote = '';
+    if (conductEv && (conductEv.rating_suggestion === 'Developing' || conductEv.type === 'claim')) {
+      conductNote = ' Note: your Standard 9 response suggests this area may need attention — conduct concerns affect the overall rating regardless of performance in other standards.';
+    }
+
+    overallBox.innerHTML =
+      '<h3>Suggested overall rating</h3>' +
+      '<p><strong>' + overallRating + '</strong> — based on ' + evaluated + ' of 9 evaluated responses. This is a starting point for your MYR conversation, not a final judgement.' + conductNote + '</p>';
+  }
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+
+function initApp() {
+  if (appInitialised) return;
+  var container = document.getElementById('standards-container');
+  if (!container) return;
+  appInitialised = true;
+
+  document.getElementById('review-date').value = new Date().toISOString().split('T')[0];
+  buildStandards();
+
+  document.getElementById('prev-btn').addEventListener('click', function() {
+    if (currentIndex > 0) { currentIndex--; showStandard(currentIndex); }
+  });
+
+  document.getElementById('next-btn').addEventListener('click', function() {
+    if (currentIndex < STANDARDS.length - 1) {
+      currentIndex++;
+      showStandard(currentIndex);
+    } else {
+      buildSummary();
+      document.getElementById('form-section').style.display = 'none';
+      document.getElementById('summary-section').style.display = 'block';
+      window.scrollTo(0, 0);
+    }
+  });
+
+  document.getElementById('restart-btn').addEventListener('click', function() {
+    responses = {}; evaluations = {}; currentIndex = 0;
+    buildStandards();
+    showStandard(0);
+    document.getElementById('summary-section').style.display = 'none';
+    document.getElementById('form-section').style.display = 'block';
+    document.getElementById('teacher-name').value = '';
+    document.getElementById('review-date').value = new Date().toISOString().split('T')[0];
+    window.scrollTo(0, 0);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+window.addEventListener('load', initApp);
+initGate();
+</script>
+</body>
+</html>
