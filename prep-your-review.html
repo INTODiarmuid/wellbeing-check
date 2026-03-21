@@ -362,9 +362,8 @@
 
 <script>
 // ── CONFIGURATION ─────────────────────────────────────────────────────────
-// Replace the placeholder below with your Anthropic API key before uploading
-var API_KEY = 'REPLACE_WITH_YOUR_ANTHROPIC_API_KEY';
-var ACCESS_CODE = '1N+0Manch3st3r';
+var PROXY_URL = 'https://anthropic-proxy.fogarty-diarmuid.workers.dev/';
+var ACCESS_CODE = 'INTOManchester2026';
 // ─────────────────────────────────────────────────────────────────────────
 
 var STANDARDS = [
@@ -523,13 +522,10 @@ async function evaluateResponse(sid) {
     : 'You are an expert in teacher professional development at an international pathway college. Evaluate whether a teacher\'s written evidence is impact evidence, activity evidence, or a claim. IMPACT: names a specific measurable change in a student or group the teacher can attribute to their own actions. ACTIVITY: describes what the teacher did without naming what changed for students. CLAIM: asserts something about students without specific evidence. Be direct — name exactly why the response falls into the category you choose, and if it is activity or claim, name specifically what is missing. Return JSON only: {"type":"impact"|"activity"|"claim","explanation":"2-3 sentences. If activity or claim, name what is missing and what the teacher could add. If impact, name what makes it strong.","rating_suggestion":"Developing"|"Successful"|"Exceeding"|"Insufficient evidence","rating_reason":"one sentence explaining the suggested rating based solely on this evidence"}';
 
   try {
-    var res = await fetch('https://api.anthropic.com/v1/messages', {
+    var res = await fetch(PROXY_URL, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': API_KEY,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({
         model: 'claude-haiku-4-5-20251001',
