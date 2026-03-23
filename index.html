@@ -99,16 +99,11 @@
   </header>
   <div class="container">
     <div class="meta-card">
-      <div class="meta-row">
-        <div>
-          <label for="person-name">Your name</label>
-          <input type="text" id="person-name" placeholder="Full name">
-        </div>
-        <div>
-          <label for="person-date">Date</label>
-          <input type="date" id="person-date">
-        </div>
+      <div style="max-width:240px;">
+        <label for="person-date" style="display:block;font-size:0.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.4rem;">Date</label>
+        <input type="date" id="person-date" style="width:100%;padding:0.6rem 0.75rem;border:1px solid var(--border);border-radius:6px;font-size:0.95rem;font-family:inherit;background:var(--white);color:var(--text);">
       </div>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:0.75rem;">This tool is anonymous. No personal data is collected or stored.</p>
     </div>
     <div id="standards-container"></div>
     <button class="generate-btn" id="generate-btn">Generate my summary</button>
@@ -301,15 +296,13 @@ function escapeHtml(str) {
 }
 
 function buildSummary() {
-  var name = document.getElementById('person-name').value.trim();
   var dateVal = document.getElementById('person-date').value;
-  var metaParts = [];
-  if (name) metaParts.push(name);
+  var metaText = 'Anonymous';
   if (dateVal) {
     var d = new Date(dateVal + 'T12:00:00');
-    metaParts.push(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }));
+    metaText = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   }
-  document.getElementById('summary-meta').textContent = metaParts.join(' \u2014 ');
+  document.getElementById('summary-meta').textContent = metaText;
 
   var flagsContainer = document.getElementById('flags-container');
   flagsContainer.innerHTML = '<div class="flags-title">Results by area</div>';
@@ -428,7 +421,6 @@ function resetAll() {
     scores[standards[i].id] = { situation: null, coping: null };
     notes[standards[i].id] = '';
   }
-  document.getElementById('person-name').value = '';
   document.getElementById('person-date').value = new Date().toISOString().split('T')[0];
   buildForm();
   document.getElementById('summary-section').style.display = 'none';
